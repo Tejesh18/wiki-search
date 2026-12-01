@@ -1,5 +1,11 @@
 # wiki-search
 
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Benchmark](https://img.shields.io/badge/benchmark-BEIR_NQ_·_2.68M_passages-6d8cff?style=flat-square)
+![HNSW](https://img.shields.io/badge/HNSW_recall@10-0.954_vs_FAISS_0.949-2ea44f?style=flat-square)
+![GitHub Actions](https://img.shields.io/badge/embeddings-27_parallel_runners-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
 A search engine over Wikipedia, built from scratch: a BM25 inverted index and an HNSW vector index in Rust, plus hybrid fusion and cross-encoder reranking in Python. Scored on the [Natural Questions](https://github.com/beir-cellar/beir) benchmark (BEIR NQ: 2.68M Wikipedia passages, 3,452 test questions).
 
 ## Results
@@ -30,11 +36,17 @@ Recall is measured against exact nearest neighbours. Full output: [`results/ann.
 
 ## How it works
 
-```
-corpus (2.68M passages)
-   ├─► tokenize (lowercase, Lucene stopwords, Porter stem) ─► inverted index ─► BM25 + block-max MaxScore ─┐
-   │                                                                                                    ├─► RRF fusion ─► cross-encoder rerank
-   └─► bge-small embeddings (27 parallel runners) ─► HNSW graph ─► top-k by cosine ─────────────────────────┘
+```mermaid
+flowchart LR
+  C["Corpus<br/>2.68M passages"] --> T["Tokenize<br/>lowercase, stopwords, stem"]
+  T --> II["Inverted index<br/>varint postings, mmap"]
+  II --> BM["BM25 +<br/>block-max MaxScore"]
+  C --> E["bge-small embeddings<br/>27 parallel runners"]
+  E --> HN["HNSW graph<br/>(written in Rust)"]
+  HN --> D["Top-k by cosine"]
+  BM --> F["RRF fusion"]
+  D --> F
+  F --> R["Cross-encoder<br/>rerank"]
 ```
 
 **Inverted index** ([`src/index.rs`](src/index.rs))
