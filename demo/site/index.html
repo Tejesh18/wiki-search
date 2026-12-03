@@ -3,44 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>wiki-search · in your browser</title>
+  <title>wiki-search</title>
   <meta name="description" content="A search engine written in Rust, compiled to WebAssembly: keyword, vector and hybrid search over Wikipedia, side by side, running in your browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Linden+Hill&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="page">
     <header class="head">
-      <p class="kicker">wiki-search · running in your browser</p>
-      <h1>Three ways to search Wikipedia,<br />side by side.</h1>
-      <p class="sub">The keyword engine is my Rust BM25, compiled to WebAssembly. The vector engine embeds your question with bge-small right here in the page and searches with Rust/WASM. Hybrid fuses the two. Nothing is sent to a server.</p>
+      <div class="brand"><span class="logo">wiki-search</span><span class="tagline">A search engine over Wikipedia, written in Rust and running in this page</span></div>
+      <p class="sub">Keyword search is my BM25 implementation compiled to WebAssembly. Vector search embeds your question with bge-small in the browser, then scores every passage in Rust. Hybrid combines the two rankings. Nothing leaves your computer.</p>
       <p class="stats" id="stats">Loading 15,000 Wikipedia passages…</p>
     </header>
 
     <form class="search" id="form" autocomplete="off">
-      <input id="q" type="search" placeholder="Ask anything, e.g. who wrote the song country roads" aria-label="Search question" />
+      <input id="q" type="search" placeholder="Search Wikipedia, e.g. who wrote the song country roads" aria-label="Search question" />
       <button type="submit" id="go">Search</button>
-      <button type="button" id="try" class="ghost">Try a real NQ question</button>
+      <button type="button" id="try" class="ghost">Random benchmark question</button>
     </form>
     <p class="hint" id="hint">Real questions come from Google's Natural Questions benchmark; a ✓ marks the passage annotators judged correct. This 15,000-passage slice always contains the right passage, so it's much easier than the full 2.68M-passage benchmark (scores below).</p>
 
     <section class="board" id="board" hidden>
-      <span>Found the right passage in the top 5, across <b id="n">0</b> real questions:</span>
-      <span class="pill">Keywords <b id="s-bm25">0</b></span>
-      <span class="pill">Vectors <b id="s-dense">0</b></span>
-      <span class="pill">Hybrid <b id="s-hybrid">0</b></span>
+      <span>Right passage in the top 5, over <b id="n">0</b> benchmark questions:</span>
+      <span class="pill">keywords <b id="s-bm25">0</b></span>
+      <span class="pill">vectors <b id="s-dense">0</b></span>
+      <span class="pill">hybrid <b id="s-hybrid">0</b></span>
     </section>
 
     <section class="cols">
       <div class="col" id="col-bm25">
-        <div class="col-head"><h2>Keywords</h2><span class="tag">BM25 · Rust → WASM</span><span class="ms" id="ms-bm25"></span></div>
+        <div class="col-head"><h2>Keywords</h2><span class="tag">BM25, Rust/WebAssembly</span><span class="ms" id="ms-bm25"></span></div>
         <ol class="results" id="r-bm25"></ol>
       </div>
       <div class="col" id="col-dense">
-        <div class="col-head"><h2>Vectors</h2><span class="tag">bge-small in-browser + Rust → WASM</span><span class="ms" id="ms-dense"></span></div>
-        <p class="model" id="model">Loading the embedding model (about 33 MB, cached after the first visit)…</p>
+        <div class="col-head"><h2>Vectors</h2><span class="tag">bge-small in the browser</span><span class="ms" id="ms-dense"></span></div>
+        <p class="model" id="model">Loading the embedding model (about 33 MB, cached after the first visit).</p>
         <ol class="results" id="r-dense"></ol>
       </div>
       <div class="col" id="col-hybrid">

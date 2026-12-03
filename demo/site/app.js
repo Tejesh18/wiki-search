@@ -41,7 +41,7 @@ async function loadModel() {
       const out = await extractor(PREFIX + text, { pooling: 'cls', normalize: true });
       return Float32Array.from(out.data);
     };
-    $('model').textContent = 'Embedding model ready (bge-small, running in your browser).';
+    $('model').hidden = true;
     if ($('q').value.trim()) run($('q').value.trim());
   } catch (e) {
     $('model').textContent = 'The embedding model could not load in this browser, so only keyword search is shown.';
@@ -75,7 +75,7 @@ function render(listId, hits, terms) {
     if (terms.length) text = text.replace(new RegExp(`\\b(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'), '<mark>$1</mark>');
     const li = document.createElement('li');
     if (gold) li.className = 'gold';
-    li.innerHTML = `<p class="t">${gold ? '<span class="ok">✓ correct</span>' : ''}${esc(p.t || '(untitled)')}</p><p class="x">${text}</p>`;
+    li.innerHTML = `<p class="t"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent((p.t || '').replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(p.t || '(untitled)')}</a>${gold ? ' <span class="ok">correct answer</span>' : ''}</p><p class="x">${text}</p><p class="meta">score ${h.score.toFixed(h.score < 1 ? 3 : 2)}</p>`;
     ol.append(li);
   }
   return found;
