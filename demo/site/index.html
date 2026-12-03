@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wiki-search · in your browser</title>
+  <meta name="description" content="A search engine written in Rust, compiled to WebAssembly: keyword, vector and hybrid search over Wikipedia, side by side, running in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <p class="kicker">wiki-search · running in your browser</p>
+      <h1>Three ways to search Wikipedia,<br />side by side.</h1>
+      <p class="sub">The keyword engine is my Rust BM25, compiled to WebAssembly. The vector engine embeds your question with bge-small right here in the page and searches with Rust/WASM. Hybrid fuses the two. Nothing is sent to a server.</p>
+      <p class="stats" id="stats">Loading 15,000 Wikipedia passages…</p>
+    </header>
+
+    <form class="search" id="form" autocomplete="off">
+      <input id="q" type="search" placeholder="Ask anything, e.g. who wrote the song country roads" aria-label="Search question" />
+      <button type="submit" id="go">Search</button>
+      <button type="button" id="try" class="ghost">Try a real NQ question</button>
+    </form>
+    <p class="hint" id="hint">Real questions come from Google's Natural Questions benchmark; a ✓ marks the passage annotators judged correct. This 15,000-passage slice always contains the right passage, so it's much easier than the full 2.68M-passage benchmark (scores below).</p>
+
+    <section class="board" id="board" hidden>
+      <span>Found the right passage in the top 5, across <b id="n">0</b> real questions:</span>
+      <span class="pill">Keywords <b id="s-bm25">0</b></span>
+      <span class="pill">Vectors <b id="s-dense">0</b></span>
+      <span class="pill">Hybrid <b id="s-hybrid">0</b></span>
+    </section>
+
+    <section class="cols">
+      <div class="col" id="col-bm25">
+        <div class="col-head"><h2>Keywords</h2><span class="tag">BM25 · Rust → WASM</span><span class="ms" id="ms-bm25"></span></div>
+        <ol class="results" id="r-bm25"></ol>
+      </div>
+      <div class="col" id="col-dense">
+        <div class="col-head"><h2>Vectors</h2><span class="tag">bge-small in-browser + Rust → WASM</span><span class="ms" id="ms-dense"></span></div>
+        <p class="model" id="model">Loading the embedding model (about 33 MB, cached after the first visit)…</p>
+        <ol class="results" id="r-dense"></ol>
+      </div>
+      <div class="col" id="col-hybrid">
+        <div class="col-head"><h2>Hybrid</h2><span class="tag">reciprocal rank fusion</span><span class="ms" id="ms-hybrid"></span></div>
+        <ol class="results" id="r-hybrid"></ol>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>On the full benchmark (2.68M passages, 3,452 questions), vectors score 0.497 nDCG@10, keywords 0.305 and plain hybrid fusion 0.462. Here it's a 15,000-passage slice so it fits in a browser tab. <a href="https://github.com/Tejesh18/wiki-search" target="_blank" rel="noopener">Code and full results ↗</a></p>
+      <p class="by">Built by <a href="https://tejesh18.github.io" target="_blank" rel="noopener">Tejesh Annavarapu</a></p>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
