@@ -4,54 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>wiki-search</title>
-  <meta name="description" content="A search engine written in Rust, compiled to WebAssembly: keyword, vector and hybrid search over Wikipedia, side by side, running in your browser." />
+  <meta name="description" content="Ask Wikipedia a question and see how keyword, vector and hybrid search answer it. A search engine written in Rust, running in your browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Linden+Hill&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">W</span>wiki-search</a>
+      <nav><a href="#how">How it works</a><a href="https://github.com/Tejesh18/wiki-search" target="_blank" rel="noopener">GitHub</a></nav>
+    </div>
+  </header>
+
   <main class="page">
-    <header class="head">
-      <div class="brand"><span class="logo">wiki-search</span><span class="tagline">A search engine over Wikipedia, written in Rust and running in this page</span></div>
-      <p class="sub">Keyword search is my BM25 implementation compiled to WebAssembly. Vector search embeds your question with bge-small in the browser, then scores every passage in Rust. Hybrid combines the two rankings. Nothing leaves your computer.</p>
+    <section class="hero">
+      <p class="eyebrow">Free · runs in your browser · nothing sent to a server</p>
+      <h1>Ask Wikipedia a question.<br />See how three search engines answer it.</h1>
+      <p class="lead">Keyword search matches your words. Vector search matches your meaning. Hybrid blends both. Type anything, or try one of these real questions from Google's benchmark.</p>
+
+      <form class="search" id="form" autocomplete="off">
+        <input id="q" type="search" placeholder="e.g. where does the white witch live in narnia" aria-label="Your question" />
+        <button type="submit" id="go">Search</button>
+      </form>
+      <div class="chips" id="chips">
+        <button type="button" data-q="where does the white witch live in narnia">where does the white witch live in narnia</button>
+        <button type="button" data-q="who sang the theme song for laverne and shirley">who sang the laverne and shirley theme</button>
+        <button type="button" data-q="when did martial law in the philippines end">when did martial law in the philippines end</button>
+        <button type="button" id="try" class="dice">🎲 Surprise me</button>
+      </div>
       <p class="stats" id="stats">Loading 15,000 Wikipedia passages…</p>
-    </header>
-
-    <form class="search" id="form" autocomplete="off">
-      <input id="q" type="search" placeholder="Search Wikipedia, e.g. who wrote the song country roads" aria-label="Search question" />
-      <button type="submit" id="go">Search</button>
-      <button type="button" id="try" class="ghost">Random benchmark question</button>
-    </form>
-    <p class="hint" id="hint">Real questions come from Google's Natural Questions benchmark; a ✓ marks the passage annotators judged correct. This 15,000-passage slice always contains the right passage, so it's much easier than the full 2.68M-passage benchmark (scores below).</p>
-
-    <section class="board" id="board" hidden>
-      <span>Right passage in the top 5, over <b id="n">0</b> benchmark questions:</span>
-      <span class="pill">keywords <b id="s-bm25">0</b></span>
-      <span class="pill">vectors <b id="s-dense">0</b></span>
-      <span class="pill">hybrid <b id="s-hybrid">0</b></span>
     </section>
 
-    <section class="cols">
-      <div class="col" id="col-bm25">
-        <div class="col-head"><h2>Keywords</h2><span class="tag">BM25, Rust/WebAssembly</span><span class="ms" id="ms-bm25"></span></div>
-        <ol class="results" id="r-bm25"></ol>
+    <section class="board" id="board" hidden>
+      <span>Found the right answer in the top 5, over <b id="n">0</b> benchmark questions</span>
+      <span class="score k">Keywords <b id="s-bm25">0</b></span>
+      <span class="score v">Vectors <b id="s-dense">0</b></span>
+      <span class="score h">Hybrid <b id="s-hybrid">0</b></span>
+    </section>
+
+    <section class="cols" id="results">
+      <div class="col k" id="col-bm25">
+        <div class="col-head"><span class="dot"></span><h2>Keywords</h2><span class="ms" id="ms-bm25"></span></div>
+        <p class="col-sub">Matches the words you typed</p>
+        <ol class="results" id="r-bm25"><li class="empty">Results appear here.</li></ol>
       </div>
-      <div class="col" id="col-dense">
-        <div class="col-head"><h2>Vectors</h2><span class="tag">bge-small in the browser</span><span class="ms" id="ms-dense"></span></div>
-        <p class="model" id="model">Loading the embedding model (about 33 MB, cached after the first visit).</p>
+      <div class="col v" id="col-dense">
+        <div class="col-head"><span class="dot"></span><h2>Vectors</h2><span class="ms" id="ms-dense"></span></div>
+        <p class="col-sub">Matches what you meant</p>
+        <p class="model" id="model">Getting the meaning model ready (about 33 MB, one time)…</p>
         <ol class="results" id="r-dense"></ol>
       </div>
-      <div class="col" id="col-hybrid">
-        <div class="col-head"><h2>Hybrid</h2><span class="tag">reciprocal rank fusion</span><span class="ms" id="ms-hybrid"></span></div>
+      <div class="col h" id="col-hybrid">
+        <div class="col-head"><span class="dot"></span><h2>Hybrid</h2><span class="ms" id="ms-hybrid"></span></div>
+        <p class="col-sub">Blends both rankings</p>
         <ol class="results" id="r-hybrid"></ol>
       </div>
     </section>
 
-    <footer class="foot">
-      <p>On the full benchmark (2.68M passages, 3,452 questions), vectors score 0.497 nDCG@10, keywords 0.305 and plain hybrid fusion 0.462. Here it's a 15,000-passage slice so it fits in a browser tab. <a href="https://github.com/Tejesh18/wiki-search" target="_blank" rel="noopener">Code and full results ↗</a></p>
-      <p class="by">Built by <a href="https://tejesh18.github.io" target="_blank" rel="noopener">Tejesh Annavarapu</a></p>
-    </footer>
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div><h3>Keywords</h3><p>My BM25 search engine, written in Rust and compiled to WebAssembly. It builds an index of 15,000 Wikipedia passages in your browser in about 0.3 seconds, and answers in under a millisecond.</p></div>
+        <div><h3>Vectors</h3><p>The bge-small model turns your question into a vector right here in the page. Rust then compares it with every passage's vector. No server, no API.</p></div>
+        <div><h3>Hybrid</h3><p>Reciprocal rank fusion combines the two rankings, the same method I scored on the full benchmark.</p></div>
+      </div>
+      <p class="fine">✓ marks the passage Google's annotators judged correct for that question. This 15,000-passage slice always contains the right passage, so it's much easier than the full benchmark: on all 2.68M passages and 3,452 questions, vectors score 0.497 nDCG@10, keywords 0.305 and hybrid 0.462. Built by <a href="https://tejesh18.github.io" target="_blank" rel="noopener">Tejesh Annavarapu</a> · <a href="https://github.com/Tejesh18/wiki-search" target="_blank" rel="noopener">code and full results</a></p>
+    </section>
   </main>
   <script type="module" src="app.js"></script>
 </body>
